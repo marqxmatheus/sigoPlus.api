@@ -89,6 +89,7 @@ Com os serviços ativos:
 - API: http://localhost:8080
 - Healthcheck da API: http://localhost:8080/api/v1/health
 - PostgreSQL: `localhost:5432`
+- Adminer: http://localhost:8081
 
 ## 5. Execução em segundo plano
 
@@ -191,6 +192,7 @@ POSTGRES_DB=sigo
 POSTGRES_PORT=5432
 API_HTTP_PORT=8080
 WEB_PORT=5173
+ADMINER_PORT=8081
 ```
 
 Se a porta `5432` já estiver sendo usada por um PostgreSQL local, por exemplo,
@@ -204,7 +206,23 @@ As conexões entre containers continuam usando as portas internas corretas.
 
 ## 9. Acessar o PostgreSQL
 
-Abra o terminal do PostgreSQL dentro do container:
+O Adminer sobe junto com o ambiente e já entra conectado no banco `sigo`.
+Abra http://localhost:8081.
+
+Para mostrar a desativação lógica de um cliente:
+
+1. Na coluna esquerda, clique em **select** ao lado de **clientes**. Role a tabela até as colunas `ativo` e `deleted_at`.
+2. A linha desativada continua na tabela. No Adminer, `ativo` aparece como `f` e `deleted_at` deixa de ser `NULL`. Nome, CPF/CNPJ, telefone, e-mail e endereço dessa linha ficam anonimizados.
+
+A consulta equivalente, no campo **SQL command**:
+
+```sql
+SELECT id, nome, cpf_cnpj, ativo, deleted_at
+FROM clientes
+ORDER BY id;
+```
+
+O `psql` continua disponível dentro do container:
 
 ```bash
 docker compose exec postgres psql -U postgres -d sigo
@@ -226,7 +244,7 @@ docker compose exec postgres psql -U postgres -d sigo -c "SELECT * FROM schema_m
 
 ### Uma porta já está em uso
 
-Altere `POSTGRES_PORT`, `API_HTTP_PORT` ou `WEB_PORT` no arquivo `.env` e tente
+Altere `POSTGRES_PORT`, `API_HTTP_PORT`, `WEB_PORT` ou `ADMINER_PORT` no arquivo `.env` e tente
 novamente.
 
 ### Um serviço não inicia

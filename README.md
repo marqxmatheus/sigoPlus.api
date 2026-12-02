@@ -29,6 +29,7 @@ mínimos para criar uma ordem de serviço e inicia:
 - Web: http://localhost:5173
 - API: http://localhost:8080
 - PostgreSQL: localhost:5432
+- Adminer: http://localhost:8081
 
 Os arquivos locais são montados nos containers. O Vite atualiza o navegador
 automaticamente quando o web é alterado. Após alterações na API, reinicie
