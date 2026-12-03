@@ -37,6 +37,7 @@ func responderErro(c *gin.Context, err error) {
 		errors.Is(err, service.ErrPeriodoInvalido):
 		c.JSON(http.StatusBadRequest, gin.H{"erro": err.Error()})
 	case errors.Is(err, service.ErrClienteInexistente),
+		errors.Is(err, service.ErrClienteInativo),
 		errors.Is(err, service.ErrVeiculoInvalido),
 		errors.Is(err, service.ErrServicoInexistente),
 		errors.Is(err, service.ErrPecaInexistente),

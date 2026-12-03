@@ -212,7 +212,7 @@ Abra http://localhost:8081.
 Para mostrar a desativação lógica de um cliente:
 
 1. Na coluna esquerda, clique em **select** ao lado de **clientes**. Role a tabela até as colunas `ativo` e `deleted_at`.
-2. A linha desativada continua na tabela. No Adminer, `ativo` aparece como `f` e `deleted_at` deixa de ser `NULL`. Nome, CPF/CNPJ, telefone, e-mail e endereço dessa linha ficam anonimizados.
+2. A linha desativada continua na tabela, com nome, CPF/CNPJ, telefone, e-mail e endereço preservados. No Adminer, `ativo` aparece como `f` e `deleted_at` deixa de ser `NULL`.
 
 A consulta equivalente, no campo **SQL command**:
 

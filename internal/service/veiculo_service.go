@@ -13,6 +13,7 @@ import (
 var (
 	ErrPlacaInvalida      = errors.New("placa deve estar no formato ABC1234 ou ABC1D23")
 	ErrClienteInexistente = errors.New("cliente informado não existe")
+	ErrClienteInativo     = errors.New("cliente informado está inativo")
 )
 
 var (
@@ -71,9 +72,15 @@ func (s *VeiculoService) validar(ctx context.Context, v *model.Veiculo) error {
 		return ErrPlacaInvalida
 	}
 
-	_, err := s.clienteRepo.BuscarPorID(ctx, v.ClienteID)
+	cliente, err := s.clienteRepo.BuscarPorID(ctx, v.ClienteID)
 	if errors.Is(err, repository.ErrNaoEncontrado) {
 		return ErrClienteInexistente
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	if !cliente.Ativo {
+		return ErrClienteInativo
+	}
+	return nil
 }

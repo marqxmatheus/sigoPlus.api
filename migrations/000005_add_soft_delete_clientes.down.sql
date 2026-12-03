@@ -1,7 +1,7 @@
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM clientes WHERE ativo = FALSE) THEN
-        RAISE EXCEPTION 'não é possível reverter: existem clientes com dados anonimizados';
+        RAISE EXCEPTION 'não é possível reverter: existem clientes inativos';
     END IF;
 END $$;
 

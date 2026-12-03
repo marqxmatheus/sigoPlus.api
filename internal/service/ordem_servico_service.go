@@ -126,11 +126,15 @@ func (s *OrdemServicoService) Excluir(ctx context.Context, id int64) error {
 }
 
 func (s *OrdemServicoService) validarClienteEVeiculo(ctx context.Context, ordem *model.OrdemServico) error {
-	if _, err := s.clienteRepo.BuscarPorID(ctx, ordem.ClienteID); err != nil {
-		if errors.Is(err, repository.ErrNaoEncontrado) {
-			return ErrClienteInexistente
-		}
+	cliente, err := s.clienteRepo.BuscarPorID(ctx, ordem.ClienteID)
+	if errors.Is(err, repository.ErrNaoEncontrado) {
+		return ErrClienteInexistente
+	}
+	if err != nil {
 		return err
+	}
+	if !cliente.Ativo {
+		return ErrClienteInativo
 	}
 
 	veiculo, err := s.veiculoRepo.BuscarPorID(ctx, ordem.VeiculoID)

@@ -9,6 +9,7 @@ type Cliente struct {
 	Telefone  string    `json:"telefone"`
 	Email     string    `json:"email" binding:"omitempty,email"`
 	Endereco  string    `json:"endereco"`
+	Ativo     bool      `json:"ativo"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }

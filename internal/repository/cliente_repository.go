@@ -17,16 +17,16 @@ func NewClienteRepository(db *pgxpool.Pool) *ClienteRepository {
 	return &ClienteRepository{db: db}
 }
 
-const colunasCliente = `id, nome, cpf_cnpj, telefone, email, endereco, created_at, updated_at`
+const colunasCliente = `id, nome, cpf_cnpj, telefone, email, endereco, ativo, created_at, updated_at`
 
 func scanCliente(row pgx.Row) (model.Cliente, error) {
 	var c model.Cliente
-	err := row.Scan(&c.ID, &c.Nome, &c.CPFCNPJ, &c.Telefone, &c.Email, &c.Endereco, &c.CreatedAt, &c.UpdatedAt)
+	err := row.Scan(&c.ID, &c.Nome, &c.CPFCNPJ, &c.Telefone, &c.Email, &c.Endereco, &c.Ativo, &c.CreatedAt, &c.UpdatedAt)
 	return c, err
 }
 
 func (r *ClienteRepository) Listar(ctx context.Context) ([]model.Cliente, error) {
-	rows, err := r.db.Query(ctx, `SELECT `+colunasCliente+` FROM clientes WHERE ativo = TRUE ORDER BY nome ASC`)
+	rows, err := r.db.Query(ctx, `SELECT `+colunasCliente+` FROM clientes ORDER BY ativo DESC, nome ASC`)
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ func (r *ClienteRepository) Listar(ctx context.Context) ([]model.Cliente, error)
 }
 
 func (r *ClienteRepository) BuscarPorID(ctx context.Context, id int64) (model.Cliente, error) {
-	row := r.db.QueryRow(ctx, `SELECT `+colunasCliente+` FROM clientes WHERE id = $1 AND ativo = TRUE`, id)
+	row := r.db.QueryRow(ctx, `SELECT `+colunasCliente+` FROM clientes WHERE id = $1`, id)
 	c, err := scanCliente(row)
 	return c, traduzirErro(err)
 }
@@ -56,6 +56,9 @@ func (r *ClienteRepository) Criar(ctx context.Context, c *model.Cliente) error {
 		 RETURNING id, created_at, updated_at`,
 		c.Nome, c.CPFCNPJ, c.Telefone, c.Email, c.Endereco,
 	).Scan(&c.ID, &c.CreatedAt, &c.UpdatedAt)
+	if err == nil {
+		c.Ativo = true
+	}
 	return traduzirErro(err)
 }
 
@@ -67,18 +70,16 @@ func (r *ClienteRepository) Atualizar(ctx context.Context, c *model.Cliente) err
 		RETURNING created_at, updated_at`,
 		c.Nome, c.CPFCNPJ, c.Telefone, c.Email, c.Endereco, c.ID,
 	).Scan(&c.CreatedAt, &c.UpdatedAt)
+	if err == nil {
+		c.Ativo = true
+	}
 	return traduzirErro(err)
 }
 
 func (r *ClienteRepository) Excluir(ctx context.Context, id int64) error {
 	tag, err := r.db.Exec(ctx,
 		`UPDATE clientes
-		 SET nome = 'Cliente excluído',
-		     cpf_cnpj = '00000000000',
-		     telefone = '',
-		     email = '',
-		     endereco = '',
-		     ativo = FALSE,
+		 SET ativo = FALSE,
 		     deleted_at = now(),
 		     updated_at = now()
 		 WHERE id = $1 AND ativo = TRUE`,
